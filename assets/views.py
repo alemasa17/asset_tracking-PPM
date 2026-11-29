@@ -1,21 +1,55 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
 from accounts.permissions import role_required
 
-from .forms import AssetCreateForm, AssetMoveForm, AssetUpdateForm
+from .forms import AssetCreateForm, AssetFilterForm, AssetMoveForm, AssetUpdateForm
 from .models import Asset, Movement
 
 
 @login_required
 def asset_list(request):
     assets = Asset.objects.select_related("category", "location", "holder")
-    return render(request, "assets/asset_list.html", {"assets": assets})
+    # request.GET or None: senza parametri nell'indirizzo il modulo resta "vuoto"
+    form = AssetFilterForm(request.GET or None)
+    if form.is_valid():
+        data = form.cleaned_data
+        if data["q"]:
+            assets = assets.filter(
+                Q(name__icontains=data["q"])
+                | Q(inventory_code__icontains=data["q"])
+                | Q(description__icontains=data["q"])
+            )
+        if data["category"]:
+            assets = assets.filter(category=data["category"])
+        if data["location"]:
+            assets = assets.filter(location=data["location"])
+        if data["status"]:
+            assets = assets.filter(status=data["status"])
+        if data["mine"]:
+            assets = assets.filter(holder=request.user)
+    paginator = Paginator(assets, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    # I parametri dell'indirizzo senza "page": servono ai link delle altre pagine
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(
+        request,
+        "assets/asset_list.html",
+        {
+            "page_obj": page_obj,
+            "form": form,
+            "querystring": params.urlencode(),
+            "total": paginator.count,
+        },
+    )
 
 
 @login_required
@@ -31,13 +65,11 @@ def asset_detail(request, pk):
     )
 
 
-# Inserimento di un bene: solo gestore e amministratore
 @role_required(User.Role.MANAGER)
 def asset_create(request):
     if request.method == "POST":
         form = AssetCreateForm(request.POST)
         if form.is_valid():
-            # atomic: o si salvano entrambe le righe, o nessuna
             with transaction.atomic():
                 asset = form.save()
                 Movement.objects.create(
@@ -53,7 +85,6 @@ def asset_create(request):
     return render(request, "assets/asset_form.html", {"form": form, "title": "Nuovo bene"})
 
 
-# Modifica dei dati di un bene
 @role_required(User.Role.MANAGER)
 def asset_update(request, pk):
     asset = get_object_or_404(Asset, pk=pk)
@@ -75,7 +106,6 @@ def asset_update(request, pk):
     )
 
 
-# Dismissione: il bene resta in archivio con tutto il suo storico
 @role_required(User.Role.MANAGER)
 @require_POST
 def asset_retire(request, pk):
@@ -97,7 +127,6 @@ def asset_retire(request, pk):
     return redirect("asset_detail", pk=asset.pk)
 
 
-# Presa in carico: qualsiasi utente connesso può prendere un bene disponibile
 @login_required
 @require_POST
 def asset_checkout(request, pk):
@@ -118,7 +147,6 @@ def asset_checkout(request, pk):
     return redirect("asset_detail", pk=asset.pk)
 
 
-# Restituzione: il responsabile, oppure gestore e amministratore
 @login_required
 @require_POST
 def asset_return(request, pk):
@@ -141,8 +169,6 @@ def asset_return(request, pk):
     return redirect("asset_detail", pk=asset.pk)
 
 
-# Chi può spostare un bene: mai se dismesso; se disponibile chiunque;
-# se in uso solo il responsabile oppure chi gestisce l'inventario
 def can_move(user, asset):
     if asset.status == Asset.Status.RETIRED:
         return False
@@ -162,7 +188,6 @@ def asset_move(request, pk):
         form = AssetMoveForm(request.POST, asset=asset)
         if form.is_valid():
             with transaction.atomic():
-                # Si rilegge il bene con il blocco: nel frattempo può essere cambiato
                 asset = get_object_or_404(Asset.objects.select_for_update(), pk=pk)
                 if not can_move(request.user, asset):
                     raise PermissionDenied

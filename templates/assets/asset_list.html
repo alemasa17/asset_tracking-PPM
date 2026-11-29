@@ -1,13 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Beni{% endblock %}
 {% block content %}
-    <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Beni</h1>
     {% if user.can_manage_inventory %}
       <a class="btn btn-primary" href="{% url 'asset_create' %}">Nuovo bene</a>
     {% endif %}
   </div>
-  {# table-responsive: la tabella scorre di lato sugli schermi piccoli #}
+
+  <form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+        {{ form.q }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+        {{ form.category }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+        {{ form.location }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        {{ form.status }}
+      </div>
+      <div class="col-6 col-md-2 d-flex align-items-end">
+        <div class="form-check">
+          {{ form.mine }}
+          <label class="form-check-label" for="{{ form.mine.id_for_label }}">{{ form.mine.label }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filtra</button>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'asset_list' %}">Azzera</a>
+    </div>
+  </form>
+
+  <p class="text-muted small">{{ total }} beni trovati</p>
+
   <div class="table-responsive">
     <table class="table table-hover align-middle">
       <thead class="table-light">
@@ -17,22 +50,39 @@
         </tr>
       </thead>
       <tbody>
-        {# Ripete la riga per ogni bene passato dalla view #}
-        {% for asset in assets %}
+        {% for asset in page_obj %}
           <tr>
             <td><a href="{% url 'asset_detail' asset.pk %}">{{ asset.name }}</a></td>
             <td>{{ asset.inventory_code }}</td>
             <td>{{ asset.category }}</td>
             <td>{{ asset.location }}</td>
             <td>{% include "assets/_status_badge.html" %}</td>
-            {# default mostra un trattino se il responsabile è vuoto #}
             <td>{{ asset.holder|default:"—" }}</td>
           </tr>
-        {# Se l'elenco è vuoto mostra questa riga #}
         {% empty %}
-          <tr><td colspan="6" class="text-center text-muted">Nessun bene presente.</td></tr>
+          <tr><td colspan="6" class="text-center text-muted">Nessun bene trovato.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav aria-label="Pagine">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">&laquo; Precedente</a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">Pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Successiva &raquo;</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
 {% endblock %}
