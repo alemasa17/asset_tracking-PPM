@@ -1,5 +1,52 @@
 {% extends "base.html" %}
+{% block title %}Gestione{% endblock %}
 {% block content %}
-  <h1>Area gestione</h1>
-  <p>Qui il gestore inventario inserirà e modificherà i beni.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="h3">Gestione</h1>
+      <div class="page-subtitle">Scorciatoie per chi gestisce l'inventario</div>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+      <a class="text-decoration-none" href="{% url 'asset_create' %}">
+        <div class="card card-link h-100 text-center">
+          <div class="card-body">
+            <span class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-plus-lg"></i></span>
+            <div class="fw-semibold text-body">Nuovo bene</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <a class="text-decoration-none" href="{% url 'asset_list' %}?status=in_use">
+        <div class="card card-link h-100 text-center">
+          <div class="card-body">
+            <span class="stat-icon bg-warning-subtle text-warning-emphasis mb-2"><i class="bi bi-person-check"></i></span>
+            <div class="fw-semibold text-body">Beni in uso</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <a class="text-decoration-none" href="{% url 'asset_list' %}?status=available">
+        <div class="card card-link h-100 text-center">
+          <div class="card-body">
+            <span class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-check-circle"></i></span>
+            <div class="fw-semibold text-body">Beni disponibili</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <a class="text-decoration-none" href="{% url 'asset_list' %}?status=retired">
+        <div class="card card-link h-100 text-center">
+          <div class="card-body">
+            <span class="stat-icon bg-secondary-subtle text-secondary mb-2"><i class="bi bi-archive"></i></span>
+            <div class="fw-semibold text-body">Beni dismessi</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
 {% endblock %}

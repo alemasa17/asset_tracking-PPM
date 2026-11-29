@@ -136,3 +136,5 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 # Dove andare dopo il logout
 LOGOUT_REDIRECT_URL = "login"
+
+STATICFILES_DIRS = [BASE_DIR / "static"]

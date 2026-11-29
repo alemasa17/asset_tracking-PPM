@@ -1,12 +1,31 @@
-{# Eredita lo scheletro di base.html #}
 {% extends "base.html" %}
 {% block title %}Accedi{% endblock %}
 {% block content %}
-  <h1>Accedi</h1>
-  <form method="post">
-    {% csrf_token %}
-    {# Django genera da solo i campi nome utente e password #}
-    {{ form.as_p }}
-    <button type="submit">Entra</button>
-  </form>
+  <div class="auth-wrapper">
+    <div class="text-center mb-4">
+      <i class="bi bi-box-seam display-4 text-primary"></i>
+      <h1 class="h3 mt-2">Asset Tracking</h1>
+      <p class="text-muted">Accedi per gestire i beni</p>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2">{{ error }}</div>
+          {% endfor %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Entra</button>
+        </form>
+      </div>
+    </div>
+  </div>
 {% endblock %}

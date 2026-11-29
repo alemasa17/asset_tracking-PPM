@@ -1,10 +1,9 @@
 from django import forms
-from django.contrib.auth.forms import SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm, UserCreationForm
 
 from .models import User
 
 
-# Stessa idea di assets/forms.py: aggiunge le classi grafiche di Bootstrap
 class BootstrapFormMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -18,14 +17,16 @@ class BootstrapFormMixin:
             field.widget.attrs["class"] = css
 
 
-# Creazione: nome utente, dati personali, ruolo e password (due volte)
+class LoginForm(BootstrapFormMixin, AuthenticationForm):
+    """Modulo di accesso di Django, con la grafica di Bootstrap."""
+
+
 class UserCreateForm(BootstrapFormMixin, UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "first_name", "last_name", "email", "role")
 
 
-# Modifica: chi modifica se stesso non può cambiarsi ruolo né disattivarsi
 class UserUpdateForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = User
@@ -38,6 +39,5 @@ class UserUpdateForm(BootstrapFormMixin, forms.ModelForm):
             del self.fields["is_active"]
 
 
-# Reimpostazione della password da parte dell'amministratore
 class UserPasswordForm(BootstrapFormMixin, SetPasswordForm):
-    pass
+    """Reimpostazione della password di un utente da parte dell'amministratore."""

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pagina non trovata{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <i class="bi bi-compass display-3 text-secondary"></i>
+    <h1 class="h3 mt-3">Pagina non trovata</h1>
+    <p class="text-muted">L'indirizzo non esiste, oppure il bene è stato rimosso.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Torna alla home</a>
+  </div>
+{% endblock %}

@@ -1,6 +1,68 @@
 {% extends "base.html" %}
+{% block title %}Home{% endblock %}
 {% block content %}
-  <h1 class="h3">Benvenuto, {{ user.username }}</h1>
-  <p>Il tuo ruolo: <strong>{{ user.get_role_display }}</strong>.</p>
-  <a class="btn btn-primary" href="{% url 'asset_list' %}">Vai ai beni</a>
+  <div class="page-header">
+    <div>
+      <h1 class="h3">Ciao, {{ user.first_name|default:user.username }}</h1>
+      <div class="page-subtitle">Il tuo ruolo: <strong>{{ user.get_role_display }}</strong></div>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+      <a class="text-decoration-none" href="{% url 'asset_list' %}">
+        <div class="card card-link h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></span>
+            <div>
+              <div class="fw-semibold text-body">Tutti i beni</div>
+              <div class="text-muted small">Cerca, prendi in carico, sposta</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <a class="text-decoration-none" href="{% url 'asset_list' %}?mine=on">
+        <div class="card card-link h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-person-check"></i></span>
+            <div>
+              <div class="fw-semibold text-body">I miei beni</div>
+              <div class="text-muted small">Quelli che hai in carico</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% if user.can_manage_inventory %}
+      <div class="col-md-6 col-lg-4">
+        <a class="text-decoration-none" href="{% url 'manager_area' %}">
+          <div class="card card-link h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-clipboard-check"></i></span>
+              <div>
+                <div class="fw-semibold text-body">Gestione</div>
+                <div class="text-muted small">Inserisci e modifica i beni</div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endif %}
+    {% if user.can_administer %}
+      <div class="col-md-6 col-lg-4">
+        <a class="text-decoration-none" href="{% url 'admin_area' %}">
+          <div class="card card-link h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <span class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-shield-check"></i></span>
+              <div>
+                <div class="fw-semibold text-body">Amministrazione</div>
+                <div class="text-muted small">Utenti, luoghi e categorie</div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

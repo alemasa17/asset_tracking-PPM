@@ -1,73 +1,97 @@
 {% extends "base.html" %}
 {% block title %}{{ asset.name }}{% endblock %}
 {% block content %}
-  <a href="{% url 'asset_list' %}" class="text-decoration-none">&larr; Tutti i beni</a>
+  <a href="{% url 'asset_list' %}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Tutti i beni</a>
 
-  <div class="card mt-3 mb-4">
-    <div class="card-body">
-      <h1 class="h4">{{ asset.name }} {% include "assets/_status_badge.html" %}</h1>
-      <p class="text-muted mb-3">{{ asset.inventory_code }}</p>
-      <dl class="row mb-0">
-        <dt class="col-sm-3">Categoria</dt><dd class="col-sm-9">{{ asset.category }}</dd>
-        <dt class="col-sm-3">Luogo</dt><dd class="col-sm-9">{{ asset.location }}</dd>
-        <dt class="col-sm-3">Responsabile</dt><dd class="col-sm-9">{{ asset.holder|default:"—" }}</dd>
-        <dt class="col-sm-3">Acquistato il</dt>
-        <dd class="col-sm-9">{{ asset.purchase_date|date:"d/m/Y"|default:"—" }}</dd>
-        <dt class="col-sm-3">Descrizione</dt>
-        <dd class="col-sm-9">{{ asset.description|default:"—" }}</dd>
-      </dl>
-
-      {% if asset.status != "retired" %}
-        <div class="mt-3 d-flex flex-wrap gap-2">
-          {% if asset.status == "available" %}
-            <form method="post" action="{% url 'asset_checkout' asset.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-primary btn-sm">Prendi in carico</button>
-            </form>
-          {% elif asset.holder_id == user.id or user.can_manage_inventory %}
-            <form method="post" action="{% url 'asset_return' asset.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-success btn-sm">Restituisci</button>
-            </form>
-          {% endif %}
-
-          {% if asset.status == "available" or asset.holder_id == user.id or user.can_manage_inventory %}
-            <a class="btn btn-outline-secondary btn-sm" href="{% url 'asset_move' asset.pk %}">Sposta</a>
-          {% endif %}
-
-          {% if user.can_manage_inventory %}
-            <a class="btn btn-outline-primary btn-sm" href="{% url 'asset_update' asset.pk %}">Modifica</a>
-            <form method="post" action="{% url 'asset_retire' asset.pk %}"
-                  onsubmit="return confirm('Dismettere questo bene? Dal sito non si può annullare.');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-danger btn-sm">Dismetti</button>
-            </form>
-          {% endif %}
-        </div>
-      {% endif %}
+  <div class="page-header mt-2">
+    <div>
+      <h1 class="h3 mb-1">{{ asset.name }} {% include "assets/_status_badge.html" %}</h1>
+      <div class="page-subtitle"><i class="bi bi-upc-scan me-1"></i>{{ asset.inventory_code }}</div>
     </div>
   </div>
 
-  <h2 class="h5">Storico</h2>
-  <div class="table-responsive">
-    <table class="table table-sm">
-      <thead class="table-light">
-        <tr><th>Data</th><th>Azione</th><th>Utente</th><th>Da</th><th>A</th><th>Nota</th></tr>
-      </thead>
-      <tbody>
-        {% for m in movements %}
-          <tr>
-            <td>{{ m.timestamp|date:"d/m/Y H:i" }}</td>
-            <td>{{ m.get_action_display }}</td>
-            <td>{{ m.user }}</td>
-            <td>{{ m.from_location|default:"—" }}</td>
-            <td>{{ m.to_location|default:"—" }}</td>
-            <td>{{ m.note }}</td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="6" class="text-center text-muted">Nessun movimento registrato.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted fw-normal">Categoria</dt><dd class="col-sm-8">{{ asset.category }}</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Luogo</dt><dd class="col-sm-8">{{ asset.location }}</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Responsabile</dt><dd class="col-sm-8">{{ asset.holder|default:"—" }}</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Acquistato il</dt>
+            <dd class="col-sm-8">{{ asset.purchase_date|date:"d/m/Y"|default:"—" }}</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Descrizione</dt>
+            <dd class="col-sm-8 mb-0">{{ asset.description|default:"—" }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted text-uppercase mb-3">Azioni</h2>
+          {% if asset.status != "retired" %}
+            <div class="d-grid gap-2">
+              {% if asset.status == "available" %}
+                <form method="post" action="{% url 'asset_checkout' asset.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-right me-1"></i>Prendi in carico</button>
+                </form>
+              {% elif asset.holder_id == user.id or user.can_manage_inventory %}
+                <form method="post" action="{% url 'asset_return' asset.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-success w-100"><i class="bi bi-box-arrow-in-left me-1"></i>Restituisci</button>
+                </form>
+              {% endif %}
+
+              {% if asset.status == "available" or asset.holder_id == user.id or user.can_manage_inventory %}
+                <a class="btn btn-outline-secondary" href="{% url 'asset_move' asset.pk %}"><i class="bi bi-arrow-left-right me-1"></i>Sposta</a>
+              {% endif %}
+
+              {% if user.can_manage_inventory %}
+                <a class="btn btn-outline-primary" href="{% url 'asset_update' asset.pk %}"><i class="bi bi-pencil me-1"></i>Modifica</a>
+                <form method="post" action="{% url 'asset_retire' asset.pk %}"
+                      onsubmit="return confirm('Dismettere questo bene? Dal sito non si può annullare.');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-archive me-1"></i>Dismetti</button>
+                </form>
+              {% endif %}
+            </div>
+          {% else %}
+            <p class="text-muted mb-0"><i class="bi bi-lock me-1"></i>Bene dismesso: nessuna azione disponibile.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 mb-3">Storico</h2>
+  <div class="card">
+    <div class="card-body">
+      {% if movements %}
+        <ul class="timeline">
+          {% for m in movements %}
+            <li class="timeline-item">
+              <span class="timeline-dot {% if m.action == 'created' %}bg-success-subtle text-success{% elif m.action == 'checked_out' %}bg-warning-subtle text-warning-emphasis{% elif m.action == 'returned' %}bg-primary-subtle text-primary{% elif m.action == 'moved' %}bg-info-subtle text-info-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                <i class="bi {% if m.action == 'created' %}bi-plus-lg{% elif m.action == 'checked_out' %}bi-box-arrow-right{% elif m.action == 'returned' %}bi-box-arrow-in-left{% elif m.action == 'moved' %}bi-arrow-left-right{% else %}bi-archive{% endif %}"></i>
+              </span>
+              <div class="d-flex flex-wrap justify-content-between gap-1">
+                <div><strong>{{ m.get_action_display }}</strong> <span class="text-muted">· {{ m.user }}</span></div>
+                <div class="text-muted small">{{ m.timestamp|date:"d/m/Y H:i" }}</div>
+              </div>
+              {% if m.from_location or m.to_location %}
+                <div class="small">{{ m.from_location|default:"—" }} <i class="bi bi-arrow-right mx-1"></i> {{ m.to_location|default:"—" }}</div>
+              {% endif %}
+              {% if m.note %}
+                <div class="small text-muted fst-italic">«{{ m.note }}»</div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">Nessun movimento registrato.</p>
+      {% endif %}
+    </div>
   </div>
 {% endblock %}

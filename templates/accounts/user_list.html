@@ -1,38 +1,40 @@
 {% extends "base.html" %}
 {% block title %}Utenti{% endblock %}
 {% block content %}
-  <a href="{% url 'admin_area' %}" class="text-decoration-none">&larr; Amministrazione</a>
-  <div class="d-flex justify-content-between align-items-center my-3">
-    <h1 class="h3 mb-0">Utenti</h1>
-    <a class="btn btn-primary" href="{% url 'user_create' %}">Nuovo utente</a>
+  <a href="{% url 'admin_area' %}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Amministrazione</a>
+  <div class="page-header mt-2">
+    <h1 class="h3">Utenti</h1>
+    <a class="btn btn-primary" href="{% url 'user_create' %}"><i class="bi bi-person-plus me-1"></i>Nuovo utente</a>
   </div>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead class="table-light">
-        <tr><th>Utente</th><th>Nome</th><th>Email</th><th>Ruolo</th><th>Stato</th><th>Beni in carico</th><th></th></tr>
-      </thead>
-      <tbody>
-        {% for u in users %}
-          <tr>
-            <td>{{ u.username }}{% if u.pk == user.pk %} <span class="text-muted">(tu)</span>{% endif %}</td>
-            <td>{{ u.get_full_name|default:"—" }}</td>
-            <td>{{ u.email|default:"—" }}</td>
-            <td>{{ u.get_role_display }}</td>
-            <td>
-              {% if u.is_active %}
-                <span class="badge text-bg-success">Attivo</span>
-              {% else %}
-                <span class="badge text-bg-secondary">Disattivato</span>
-              {% endif %}
-            </td>
-            <td>{{ u.n_assets }}</td>
-            <td class="text-end">
-              <a class="btn btn-outline-primary btn-sm" href="{% url 'user_update' u.pk %}">Modifica</a>
-              <a class="btn btn-outline-secondary btn-sm" href="{% url 'user_password' u.pk %}">Password</a>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Utente</th><th>Nome</th><th>Email</th><th>Ruolo</th><th>Stato</th><th>Beni in carico</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="fw-semibold">{{ u.username }}{% if u.pk == user.pk %} <span class="text-muted fw-normal">(tu)</span>{% endif %}</td>
+              <td>{{ u.get_full_name|default:"—" }}</td>
+              <td class="text-muted">{{ u.email|default:"—" }}</td>
+              <td>{{ u.get_role_display }}</td>
+              <td>
+                {% if u.is_active %}
+                  <span class="badge rounded-pill text-bg-success">Attivo</span>
+                {% else %}
+                  <span class="badge rounded-pill text-bg-secondary">Disattivato</span>
+                {% endif %}
+              </td>
+              <td>{{ u.n_assets }}</td>
+              <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'user_update' u.pk %}"><i class="bi bi-pencil"></i> Modifica</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{% url 'user_password' u.pk %}"><i class="bi bi-key"></i> Password</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 {% endblock %}

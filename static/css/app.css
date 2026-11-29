@@ -1,0 +1,95 @@
+body {
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+
+.app-navbar { background: linear-gradient(90deg, #1f2937, #111827); }
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, .75);
+  border-radius: .5rem;
+  padding: .45rem .8rem;
+}
+.app-navbar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.app-navbar .nav-link.active { color: #fff; background: rgba(255, 255, 255, .14); }
+
+.card {
+  border: 0;
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08), 0 1px 2px rgba(16, 24, 40, .04);
+}
+.card-link { transition: transform .12s ease, box-shadow .12s ease; }
+.card-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 24, 40, .1);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+.page-header h1 { margin: 0; font-weight: 650; }
+.page-subtitle { color: #667085; font-size: .9rem; }
+
+.table-card {
+  background: #fff;
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08), 0 1px 2px rgba(16, 24, 40, .04);
+  overflow: hidden;
+}
+.table-card .table { margin-bottom: 0; }
+.table thead th {
+  background: #f9fafb;
+  color: #667085;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-weight: 600;
+  border-bottom: 1px solid #eaecf0;
+  white-space: nowrap;
+}
+
+.stat-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline-item { position: relative; padding: 0 0 1.25rem 3rem; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 1.05rem;
+  top: 2.2rem;
+  bottom: .1rem;
+  width: 2px;
+  background: #e4e7ec;
+}
+.timeline-item:last-child::before { display: none; }
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-wrapper { max-width: 420px; margin: 3rem auto; }
+.app-footer { color: #98a2b3; font-size: .8rem; padding: 1.25rem 0; }
