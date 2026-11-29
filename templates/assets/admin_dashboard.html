@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Amministrazione{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">Amministrazione</h1>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'catalog_list' 'categorie' %}">Categorie</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'catalog_list' 'luoghi' %}">Luoghi</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'user_list' %}">Utenti</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for label, n, value in status_cards %}
+      <div class="col-4">
+        <a class="text-decoration-none" href="{% url 'asset_list' %}?status={{ value }}">
+          <div class="card text-center">
+            <div class="card-body">
+              <div class="display-6">{{ n }}</div>
+              <div class="text-muted">{{ label }}</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <h2 class="h6">Beni per luogo</h2>
+      <table class="table table-sm">
+        {% for loc in locations %}
+          <tr>
+            <td><a href="{% url 'asset_list' %}?location={{ loc.pk }}">{{ loc.name }}</a></td>
+            <td class="text-end">{{ loc.n }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="text-muted">Nessun luogo.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h6">Beni per categoria</h2>
+      <table class="table table-sm">
+        {% for cat in categories %}
+          <tr>
+            <td><a href="{% url 'asset_list' %}?category={{ cat.pk }}">{{ cat.name }}</a></td>
+            <td class="text-end">{{ cat.n }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="text-muted">Nessuna categoria.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h6">Utenti per ruolo</h2>
+      <table class="table table-sm">
+        {% for label, n in role_rows %}
+          <tr><td>{{ label }}</td><td class="text-end">{{ n }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <h2 class="h6">Beni in uso da più tempo</h2>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm">
+      <thead class="table-light"><tr><th>Bene</th><th>Responsabile</th><th>Luogo</th><th>In uso da</th></tr></thead>
+      <tbody>
+        {% for row in in_use %}
+          <tr>
+            <td><a href="{% url 'asset_detail' row.asset.pk %}">{{ row.asset.name }}</a></td>
+            <td>{{ row.asset.holder|default:"—" }}</td>
+            <td>{{ row.asset.location }}</td>
+            <td>{% if row.since %}{{ row.since|timesince }}{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">Nessun bene in uso.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="h6">Ultimi movimenti</h2>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead class="table-light"><tr><th>Data</th><th>Bene</th><th>Azione</th><th>Utente</th><th>Da</th><th>A</th></tr></thead>
+      <tbody>
+        {% for m in recent %}
+          <tr>
+            <td>{{ m.timestamp|date:"d/m/Y H:i" }}</td>
+            <td><a href="{% url 'asset_detail' m.asset.pk %}">{{ m.asset.name }}</a></td>
+            <td>{{ m.get_action_display }}</td>
+            <td>{{ m.user }}</td>
+            <td>{{ m.from_location|default:"—" }}</td>
+            <td>{{ m.to_location|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted">Nessun movimento.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

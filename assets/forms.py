@@ -66,3 +66,16 @@ class AssetFilterForm(BootstrapFormMixin, forms.Form):
         label="Stato",
     )
     mine = forms.BooleanField(required=False, label="Solo i miei")
+
+
+class CategoryForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name"]
+
+
+class LocationForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Location
+        fields = ["name", "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
